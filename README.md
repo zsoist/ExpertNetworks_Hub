@@ -72,10 +72,10 @@ Important: a push to `main` does not update the live site. Read [`docs/DEPLOYMEN
 
 ## Contributions
 
-1. Create a feature branch.
-2. Make the change. For content, obey the sourcing rule in [`docs/CONTENT-GUIDE.md`](docs/CONTENT-GUIDE.md).
+1. Pick or open a task on the GitHub issues board. AI agents follow "Work in parallel" in [`AGENTS.md`](AGENTS.md).
+2. Create a branch from `main`. Make the change. For content, obey the sourcing rule in [`docs/CONTENT-GUIDE.md`](docs/CONTENT-GUIDE.md).
 3. Run `npm run verify`.
-4. Open a pull request. The template lists the necessary checks.
+4. Open a pull request into `main`. The template lists the necessary checks.
 
 ## License
 

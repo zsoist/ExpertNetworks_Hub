@@ -2,6 +2,10 @@
 
 <!-- What changes, and why. One to three sentences. -->
 
+Closes #
+
+Agent: <!-- claude / antigravity / codex / owner -->
+
 ## Verification
 
 - [ ] `npm run verify` passes (build, internal links, `astro check`).
@@ -16,7 +20,8 @@
 
 ## Deploy note
 
-<!-- A merge into `main` does not deploy the live site. Procedure: docs/DEPLOYMENT.md -->
+<!-- A merge into `main` does not deploy the live site. A deploy needs the owner's approval. Procedure: docs/DEPLOYMENT.md, section 5 -->
 
 - Production deploy necessary after merge: yes / no
 - Changes `public/_headers`: yes / no
+- Changes a locked file (AGENTS.md, "Work in parallel", item 4): yes / no. If yes, the other agent reviewed it: yes / no

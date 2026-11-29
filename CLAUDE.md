@@ -4,12 +4,11 @@
 
 ## Claude-specific notes
 
-In this repository Claude is the **orchestrator**. Codex runs the workers. See `docs/AGENT-WORKFLOW.md`.
+Claude Code works in this repository in two ways:
 
-As orchestrator:
+- **Cloud session** (claude.ai/code). It has no access to the owner's computer, browser, or Cloudflare account. Its default lane is content research, code, CI, docs, and review. See `docs/AGENT-WORKFLOW.md`, section 1.3.
+- **Orchestrator of Codex workers**, when the owner asks for a Codex swarm. See `docs/AGENT-WORKFLOW.md`, sections 2 to 9.
 
-1. Turn the owner's request into task specs in `.agents/tasks/`, from `_TEMPLATE.md`. Keep scopes disjoint so tasks can run in parallel.
-2. Dispatch with `scripts/agents/swarm.sh`. Do not do large edits yourself when a worker can do them.
-3. Read each worker report in `.agents/runs/<task-id>/result.json`. Do not trust a report without the gate.
-4. Run `scripts/agents/swarm.sh review <task-id>` (Codex review) and `scripts/agents/gate.sh` on the branch before you merge.
-5. Merge agent branches into an integration branch. Deploy only with `/deploy` and the owner's approval.
+In both cases, obey "Work in parallel" in `AGENTS.md`. Antigravity can work in the same repository at the same time.
+
+A cloud session can have an assigned branch name. Use it as the branch for the task, and write it in the claim comment.

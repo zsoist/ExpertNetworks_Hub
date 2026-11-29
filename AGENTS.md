@@ -1,7 +1,8 @@
 # AGENTS.md
 
-Instructions for every AI agent that works in this repository: Codex, Claude Code, and any other tool.
-Codex loads this file automatically. `CLAUDE.md` imports it for Claude Code.
+Instructions for every AI agent that works in this repository: Claude Code, Antigravity, Codex, and any other tool.
+Antigravity and Codex load this file automatically. `CLAUDE.md` imports it for Claude Code.
+Two or more agents can work at the same time. Before you start a task, read "Work in parallel" below.
 Keep it short. Put details in `docs/`.
 
 ## What this repository is
@@ -41,7 +42,7 @@ Each fact has one owner. Read the owner before you work on that topic.
 | `README.md` | Purpose of the project, quick start, links. For human readers. |
 | `AGENTS.md` | Agent rules, terms, repository map, commands, pitfalls. Shared by all agent tools. |
 | `CLAUDE.md` | Imports `AGENTS.md`. Adds only Claude-specific notes (orchestrator role). |
-| `docs/AGENT-WORKFLOW.md` | Multi-agent model: orchestrator, Codex worker roles, task specs, worktrees, swarm scripts, merge gates, image generation. |
+| `docs/AGENT-WORKFLOW.md` | Multi-agent model: parallel work protocol (task board, claims, locked files, lanes), Codex worker roles, task specs, swarm scripts, merge gates, image generation. |
 | `docs/ARCHITECTURE.md` | Build pipeline, page and component responsibilities, client scripts, compare page design. |
 | `docs/CONTENT-GUIDE.md` | Sourcing rule, schema field reference, procedures for providers, news items, and compare config. |
 | `docs/DEPLOYMENT.md` | Branches, Cloudflare Pages, Node version, CI, deploy procedure, dependency updates, known issues. |
@@ -68,7 +69,9 @@ Each fact has one owner. Read the owner before you work on that topic.
 | `.github/workflows/verify.yml` | CI workflow. |
 | `.claude/skills/` | Project skills: `add-news`, `refresh-provider`, `deploy`. `.agents/skills` links here for Codex. |
 | `.agents/roles/` | Role prompts for Codex workers: builder, reviewer, tester, verifier, monitor, designer. |
-| `.agents/tasks/` | Task specs. `_TEMPLATE.md` is the format. One file for each unit of work. |
+| `.agents/tasks/` | Task specs for Codex workers. `_TEMPLATE.md` is the format. |
+| `.agents/workflows/` | Antigravity slash commands: `/start-task`, `/ship`. Each one points to the doc that owns the procedure. |
+| `.github/ISSUE_TEMPLATE/task.md` | Task format for the shared task board (GitHub issues). |
 | `.agents/schemas/` | JSON Schema for the final report of each worker. |
 | `scripts/agents/` | `swarm.sh` (dispatch, fan-out, review, status, clean), `gate.sh` (all checks in one command). |
 
@@ -89,13 +92,21 @@ Each fact has one owner. Read the owner before you work on that topic.
 
 The required Node version is in `package.json` (`engines`). `.node-version` selects it for CI and Cloudflare Pages.
 
-## Agent work
+## Work in parallel
 
-- One task = one task spec in `.agents/tasks/` = one branch `agent/<task-id>` = one worktree.
-- Workers do not commit, push, merge, or deploy. `scripts/agents/swarm.sh` commits. The orchestrator merges. The owner approves deploys.
-- Workers stay inside the files that their task spec lists under **Scope**. A change outside the scope is a failure, not initiative.
-- Each worker ends with a JSON report that matches `.agents/schemas/result.schema.json`.
-- Details: `docs/AGENT-WORKFLOW.md`.
+The full protocol is in `docs/AGENT-WORKFLOW.md`, section 1. The short form:
+
+1. **The task board is GitHub issues.** Each task is one issue. Make an issue before you start work that has no issue.
+2. **Claim before you edit.** Add the labels `status:claimed` and `agent:<your name>` to the issue. Write a comment with your branch name.
+3. **Do not overlap.** Before you claim, read the open issues that have `status:claimed`. If the **Scope** of one of them includes a file in your Scope, do not start. Pick a different task or wait.
+4. **Locked files: one claim at a time.** These files cause conflicts. Only one open claim can include each of them: `package.json`, `package-lock.json`, `src/content.config.ts`, `src/styles/global.css`, `tailwind.config.mjs`, `src/layouts/BaseLayout.astro`, `src/components/Header.astro`, `public/_headers`, `AGENTS.md`, `.github/workflows/`, and the four compare files (pitfall 4).
+5. **One task, one branch, one pull request into `main`.** Start the branch from `origin/main`. Name it `<agent>/<issue number>-<short-name>`.
+6. **Never change a branch that another agent owns.** Write a comment on its issue or pull request instead.
+7. **The second agent to merge rebases.** Before you merge, rebase on `origin/main` and run the checks again.
+8. **Report on the issue.** When you stop, write the status on the issue: done, blocked, or the next step. A question for the owner gets the label `owner-decision`.
+9. **Deploys follow rule 3.** Merge into `main` is not a deploy. A deploy needs the owner's approval for that deploy. Ask in the issue or the chat, and wait.
+
+Codex workers use task specs in `.agents/tasks/` and do not commit, push, merge, or deploy. See `docs/AGENT-WORKFLOW.md`, sections 2 to 4.
 
 ## Skills
 

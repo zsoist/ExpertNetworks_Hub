@@ -9,16 +9,15 @@ Cloudflare settings are not in the repository. Verify them in the Cloudflare Pag
 
 | Branch | Role |
 |---|---|
-| `main` | GitHub default branch. Target of pull requests. **Not** the live site. |
-| `claude/expert-network-sources-6oGs1` | Cloudflare Pages production branch. A push to this branch deploys <https://expertnetworks.net>. |
-| Other branches | Feature branches. Cloudflare Pages makes a preview build for each push. See section 8.1. |
+| `main` | GitHub default branch. All work merges here through pull requests. **Not** the live site. |
+| `claude/expert-network-sources-6oGs1` | Cloudflare Pages production branch. A push to this branch deploys <https://expertnetworks.net>. A deploy moves it to the current `main` (section 5). |
+| `<agent>/<issue>-<name>` | Task branches. Made from `main`. See `AGENT-WORKFLOW.md`, section 1.5. Cloudflare Pages makes a preview build for each push (section 8.1). |
 
-Current state: `main` is behind the production branch.
-The production branch contains commits that `main` does not have.
-To correct this, open a pull request from the production branch into `main` and merge it.
-Until then, start each feature branch from the production branch, not from `main`.
+The production branch must only contain commits that are also in `main`. Do not commit to it directly.
 
-Show the commits that `main` does not have:
+Until 2026-11-29, `main` was behind the production branch. The task "Sync main with production" on the task board corrects this. Until that task is merged, start each task branch from the production branch.
+
+Show the commits that `main` does not have (must be empty after the sync):
 
 ```bash
 git fetch origin
@@ -72,7 +71,7 @@ Workflow: `.github/workflows/verify.yml`. It runs on each push and each pull req
 A deploy changes the live site. **Get the explicit approval of the owner for each deploy.**
 An approval for one deploy does not apply to the next deploy.
 
-In the commands below, `<feature>` is the feature branch and `<sha>` is the merge commit.
+A deploy publishes the current `main`. Work reaches `main` only through pull requests (`AGENT-WORKFLOW.md`, section 1.5). In the commands below, `<sha>` is the commit that you deploy.
 
 1. Make sure that the working tree is clean.
 
@@ -80,45 +79,45 @@ In the commands below, `<feature>` is the feature branch and `<sha>` is the merg
    git status
    ```
 
-2. On the feature branch, run the checks. Stop if a check fails.
+2. Update `main` and run the checks on it. Stop if a check fails.
 
    ```bash
-   git checkout <feature>
+   git fetch origin
+   git switch main
+   git pull --ff-only origin main
    npm ci
    npm run verify
    npm audit --audit-level=high
    node .github/scripts/check-slugs.mjs
    ```
 
-3. Update the local production branch.
+3. Show the commits that the deploy adds. Give this list to the owner with the approval request.
 
    ```bash
-   git fetch origin
-   git checkout claude/expert-network-sources-6oGs1
-   git pull --ff-only origin claude/expert-network-sources-6oGs1
+   git log --oneline origin/claude/expert-network-sources-6oGs1..origin/main
    ```
 
-4. Merge the feature branch with a merge commit.
+4. Make sure that the deploy is a fast-forward. The command must print `ok`. If it does not, stop: the production branch has commits that are not in `main` (section 1).
 
    ```bash
-   git merge --no-ff <feature>
+   git merge-base --is-ancestor origin/claude/expert-network-sources-6oGs1 origin/main && echo ok
    ```
 
-5. If the merge brought in commits that the feature branch did not have, run `npm run verify` again.
-
-6. Push. This step starts the production deploy.
+5. After the owner approves, push `main` to the production branch. This step starts the production deploy. Do not use `--force`.
 
    ```bash
-   git push origin claude/expert-network-sources-6oGs1
+   git push origin main:claude/expert-network-sources-6oGs1
    ```
 
-7. Get the merge commit hash.
+6. Get the deployed commit hash.
 
    ```bash
-   git rev-parse HEAD
+   git rev-parse origin/main
    ```
 
-8. Examine the check runs on the merge commit. Repeat until each run has the status `completed`.
+7. If a check run on that commit is not complete yet, wait. Step 8 shows how.
+
+8. Examine the check runs on the deployed commit. Repeat until each run has the status `completed`.
 
    ```bash
    gh api repos/zsoist/ExpertNetworks_Hub/commits/<sha>/check-runs \
@@ -144,15 +143,14 @@ In the commands below, `<feature>` is the feature branch and `<sha>` is the merg
 
 11. If `public/_headers` changed, open `/`, `/compare`, `/networks`, and `/news` in a browser. Look for CSP errors in the console.
 
-12. Report the result to the owner: the merge commit hash, the two check conclusions, and the HTTP results.
+12. Report the result to the owner: the deployed commit hash, the two check conclusions, and the HTTP results.
 
 ## 6. Rollback
 
 1. Get the approval of the owner.
-2. On the production branch, revert the merge commit: `git revert -m 1 <sha>`.
-3. Run `npm run verify`.
-4. Push the production branch.
-5. Do steps 8 to 12 of the deploy procedure.
+2. On a branch from `main`, revert the bad change: `git revert <sha>` (add `-m 1` for a merge commit).
+3. Run `npm run verify`. Merge the revert into `main` with a pull request.
+4. Deploy `main` with section 5.
 
 The Cloudflare Pages dashboard can also roll back to an earlier deployment. Only the owner has access.
 
@@ -199,7 +197,7 @@ Only the owner has dashboard access.
 
 ### 8.2 `main` is behind the production branch
 
-See section 1.
+Open until the task "Sync main with production" is merged. See section 1.
 
 ### 8.3 Stale remote branches
 
