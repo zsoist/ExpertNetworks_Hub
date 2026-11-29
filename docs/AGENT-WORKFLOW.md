@@ -19,6 +19,7 @@ Two or more agents can work in this repository at the same time. Usually these a
 ### 1.2 Task board
 
 The task board is the GitHub issues of `zsoist/ExpertNetworks_Hub`. New tasks use `.github/ISSUE_TEMPLATE/task.md`.
+`scripts/agents/bootstrap-board.sh` creates the labels below and the starter tasks. It is safe to run again. `DRY_RUN=1` prints the commands only.
 
 | Label | Meaning |
 |---|---|

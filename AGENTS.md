@@ -73,7 +73,7 @@ Each fact has one owner. Read the owner before you work on that topic.
 | `.agents/workflows/` | Antigravity slash commands: `/start-task`, `/ship`. Each one points to the doc that owns the procedure. |
 | `.github/ISSUE_TEMPLATE/task.md` | Task format for the shared task board (GitHub issues). |
 | `.agents/schemas/` | JSON Schema for the final report of each worker. |
-| `scripts/agents/` | `swarm.sh` (dispatch, fan-out, review, status, clean), `gate.sh` (all checks in one command). |
+| `scripts/agents/` | `swarm.sh` (dispatch, fan-out, review, status, clean), `gate.sh` (all checks in one command), `bootstrap-board.sh` (task-board labels and starter tasks). |
 
 ## Commands
 
